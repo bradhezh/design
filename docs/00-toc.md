@@ -1,11 +1,11 @@
 ---
-title: Outline
+title: Reflection on Design
 slug: /
 ---
 
 Looking into language mechanics and framework ergonomics, alongside typical and practical programming paradigms, design patterns, and use cases.
 
-- Chapter 1. [Language and Frameworks](/lang/intro)
+- Chapter 1. Languages and Frameworks
   - 1.1. [The Starting Point](/lang/intro)  
     From general design ideas to the type system  
     Cases: C/C++ classes
@@ -30,6 +30,3 @@ Looking into language mechanics and framework ergonomics, alongside typical and 
   - 1.6. [Convergence](/lang/converge)  
     How modern languages borrow from and converge with each other for type safety, performance, and ergonomics  
     Cases: Type inference and type checking, as well as JIT and AOT
-- Chapter 2. [Event-Driven Architectures](/event/intro)
-  - 2.1. [Synchronous and Asynchronous](/event/intro)
-  - 2.2. [The Event Loop](/event/loop)
