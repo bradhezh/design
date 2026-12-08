@@ -16,15 +16,15 @@ Your mental model is spot on. While standard programming writes instructions for
 ⚙️ How Rust Turns Generic Logic into Real Code
 
 Rust uses two main mechanisms to execute this compile-time logic:
-• Monomorphization (For Types): When you write fn add<T>(a: T, b: T), the compiler runs a code-generation loop at compile time. It stamps out specialized machine code for every concrete T you actually use (like add_i32 and add_f64).
+• Monomorphization (For Types): When you write fn `add<T>(a: T, b: T)`, the compiler runs a code-generation loop at compile time. It stamps out specialized machine code for every concrete T you actually use (like add_i32 and add_f64).
 • Constraint Solving (For Lifetimes): Unlike types, lifetimes do not generate different machine code. Instead, the compiler feeds your generic lifetime bounds (like 'a: 'b, meaning 'a outlives 'b) into a constraint solver. It proves mathematically that the contract holds for all callers, then erases the lifetimes before generating binary instructions.
 
 💡 Taking It Even Further: Type-Level Computation
 
 In Rust, you can actually write full conditional logic that runs purely inside the compiler using Traits and Associated Types:
-• Traits as Functions: A trait like trait Transform { type Output; } acts like a compile-time function. You pass in a type Input, and the compiler computes Input::Output.
-• Bounds as if Statements: where clauses act like compile-time guards, enabling or disabling code paths depending on the properties of the types passed in.
-Since you're thinking about the compiler as a compile-time execution engine, would you like to explore how Rust traits act as type-level functions (like Iterator::Item), or look at const generics, which let you pass actual values into that compile-time engine?
+Traits as Functions: A trait like trait Transform `{ type Output; }` acts like a compile-time function. You pass in a type Input, and the compiler computes `Input::Output`.
+Bounds as if Statements: where clauses act like compile-time guards, enabling or disabling code paths depending on the properties of the types passed in.
+Since you're thinking about the compiler as a compile-time execution engine, would you like to explore how Rust traits act as type-level functions (like `Iterator::Item`), or look at const generics, which let you pass actual values into that compile-time engine?
 
 not only metaprogramming. decorators/metadata and reflection are also metaprogramming, but more of runtime-oriented. while generic programming is pure compile-oriented.
 
@@ -62,7 +62,7 @@ In computer science terms, procedural macros are syntactic metaprogramming (code
 
 📊 Procedural Macros vs. Generic Programming
 
-Dimension Procedural Macros (#[derive], attributes) Generic Programming (<T, 'a>, traits)
+Dimension Procedural Macros (#[derive], attributes) Generic Programming (`<T, 'a>`, traits)
 Compilation Phase Early (AST Expansion): Runs before type checking and borrow checking. Middle (Semantic Analysis): Runs during type checking and borrow checking.
 What It Operates On Raw tokens and syntax (TokenStream). It only sees words, brackets, and punctuation. Semantic types, traits, and lifetimes. It understands memory layouts and valid operations.
 How It Works A Rust program compiled into a plugin that reads your source text and outputs new source text. A mathematical constraint solver and code monomorphizer built into the compiler itself.
@@ -72,13 +72,13 @@ Safety & Verification Unchecked during execution: A macro can output broken synt
 
 • The Shared Trait (Compile-Time Execution): Both fit your broader umbrella of pure compile-time programming. Neither leaves behind runtime reflection metadata, and both let you avoid writing repetitive boilerplate by hand.
 • What a Proc-Macro Actually Sees: If you write #[derive(Debug)] on a struct containing a field x: MyType, the macro does not know what MyType is, what methods it has, or what its lifetime is. It literally only sees the text tokens x, :, MyType. It blindly generates code assuming MyType implements Debug, and leaves it to the type checker to complain later if that assumption is wrong.
-• What Generics Actually See: When you write fn print<T: Debug>(x: T), the compiler understands the semantic contract T: Debug. It verifies inside the generic function itself that you only call Debug methods on x, guaranteeing type safety before any concrete T is ever plugged in.
+• What Generics Actually See: When you write `fn print<T: Debug>(x: T)`, the compiler understands the semantic contract T: Debug. It verifies inside the generic function itself that you only call Debug methods on x, guaranteeing type safety before any concrete T is ever plugged in.
 
 🧩 How They Work Together
 
 In real-world Rust, procedural macros and generic programming are often paired in a two-step pipeline:
 
-1. Step 1 (Proc-Macro): You put #[derive(Serialize)] on a generic struct struct Wrapper<T> { inner: T }. The macro parses the raw syntax and emits a generic trait implementation: impl<T: Serialize> Serialize for Wrapper<T> { ... }.
+1. Step 1 (Proc-Macro): You put #[derive(Serialize)] on a generic struct `struct Wrapper<T> { inner: T }`. The macro parses the raw syntax and emits a generic trait implementation: `impl<T: Serialize> Serialize for Wrapper<T> { ... }`.
 2. Step 2 (Generics): The compiler takes that generated generic code, checks all the type and lifetime bounds, and monomorphizes it for whatever concrete T you use at runtime.
    If you're interested in how Rust bridges raw syntax generation and semantic type safety, would you like to see a quick example of how #[derive] translates syntax tokens into generic impl blocks, or explore const evaluation (const fn), which sits right between macros and generics?
 
@@ -107,8 +107,8 @@ Use code with caution.
 
 You asked if Rust frameworks use anything else alongside generics and proc-macros. In practice, modern Rust frameworks combine four distinct compile-time pillars to replace runtime reflection:
 • Procedural Macros (#[derive], #[get("/")]): This is the direct replacement for decorators and annotations. When you annotate a struct with #[derive(Serialize)] in Serde or #[get("/users")] in Actix, the macro inspects your struct fields or function signatures at compile time and generates the glue code that Java or C# would normally build using runtime reflection.
-• Traits & Generics (Dependency Injection & Routing): Instead of inspecting object types at runtime to inject dependencies, Rust frameworks use Trait Bounds. For example, in the Axum web framework, a route handler can accept any combination of extractors (Json<T>, State<S>, Path<ID>) simply because Axum implements a generic Handler trait for functions whose arguments all implement FromRequest. The compiler resolves the dependency injection statically.
-• Associated Types & Type-Level State (Typestate Pattern): Rust frameworks use traits with associated types (type Output;) to compute types at compile time, and the Typestate pattern (using phantom generic parameters like Builder<Ready>) to enforce valid configuration sequences before the program compiles.
+• Traits & Generics (Dependency Injection & Routing): Instead of inspecting object types at runtime to inject dependencies, Rust frameworks use Trait Bounds. For example, in the Axum web framework, a route handler can accept any combination of extractors (`Json<T>`, `State<S>`, `Path<ID>`) simply because Axum implements a generic Handler trait for functions whose arguments all implement FromRequest. The compiler resolves the dependency injection statically.
+• Associated Types & Type-Level State (Typestate Pattern): Rust frameworks use traits with associated types (type Output;) to compute types at compile time, and the Typestate pattern (using phantom generic parameters like `Builder<Ready>`) to enforce valid configuration sequences before the program compiles.
 • const Evaluation (const fn and const generics): Frameworks use const fn to parse routes, validate formats, or build lookup tables at compile time so the binary starts up with pre-computed data structures already baked into memory.
 
 🔄 Side-by-Side: How Frameworks Solve the Same Problem
@@ -116,7 +116,7 @@ You asked if Rust frameworks use anything else alongside generics and proc-macro
 Framework Task Java / C# / TypeScript Approach Rust Approach
 JSON Serialization Runtime reflection scans object fields and reads @JsonProperty annotations dynamically. #[derive(Serialize)] proc-macro reads field names at compile time and generates direct, typed serialization functions.
 Web Route Extractors Framework inspects method parameters via reflection and casts incoming HTTP data at runtime. Generic traits (FromRequest) match parameter types at compile time and monomorphize the exact extraction pipeline.
-Dependency Injection A runtime DI container maps interfaces to concrete instances via metadata lookups. Generic type parameters (App<DB: Database>) or trait objects (Arc<dyn Database>) wire dependencies statically.
+Dependency Injection A runtime DI container maps interfaces to concrete instances via metadata lookups. Generic type parameters (`App<DB: Database>`) or trait objects (`Arc<dyn Database>`) wire dependencies statically.
 
 💡 Why Rust Avoids Runtime Reflection
 
